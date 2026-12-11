@@ -36,12 +36,11 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       </div>
       <div>
         <span className="font-display font-bold text-white text-base sm:text-lg tracking-tight block leading-none">
-          PT SORONG ENERGI
+          PT SORONG MINING
         </span>
         <span className="text-[11px] font-semibold tracking-[0.2em] text-amber-400 uppercase block mt-1">
-          NUSANTARA
-        </span>
-      </div>
+          SEJAHTERA
+        </span>      </div>
     </div>
   );
 }
@@ -62,7 +61,7 @@ export default function Nav() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-charcoal-950/92 backdrop-blur-md border-b border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          <a href="#home" aria-label="PT Sorong Energi Nusantara">
+          <a href="#home" aria-label="PT Sorong Mining Sejahtera">
             <BrandMark />
           </a>
 

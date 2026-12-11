@@ -1,18 +1,43 @@
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { Compass, Layers, ShieldCheck, Target, TrendingUp, Users } from "lucide-react";
 import { renderRich, useLang } from "../i18n";
+import { supabase } from "../lib/supabase";
+
+const ICONS: Record<string, any> = { Compass, Layers, ShieldCheck, Target, TrendingUp, Users };
 
 const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` } as CSSProperties);
 
-const MISSIONS = [
-  { n: "01", icon: Layers, tone: "emerald", title: "m1_title", desc: "m1_desc" },
-  { n: "02", icon: ShieldCheck, tone: "amber", title: "m2_title", desc: "m2_desc" },
-  { n: "03", icon: TrendingUp, tone: "amber", title: "m3_title", desc: "m3_desc" },
-  { n: "04", icon: Users, tone: "emerald", title: "m4_title", desc: "m4_desc" },
-] as const;
+type Row = {
+  id: number;
+  type: "vision" | "mission";
+  number: string | null;
+  icon: string | null;
+  tone: "amber" | "emerald" | null;
+  title_id: string | null;
+  title_en: string | null;
+  desc_id: string | null;
+  desc_en: string | null;
+  sort_order: number;
+};
 
 export default function Vision() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const [rows, setRows] = useState<Row[]>([]);
+
+  useEffect(() => {
+    supabase
+      .from("visi_misi")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => setRows((data as Row[]) ?? []));
+  }, []);
+
+  const vision = rows.find((r) => r.type === "vision");
+  const missions = rows.filter((r) => r.type === "mission");
+
+  const title = (r: Row) => (lang === "id" ? r.title_id : r.title_en) ?? "";
+  const desc = (r: Row) => (lang === "id" ? r.desc_id : r.desc_en) ?? "";
 
   return (
     <section
@@ -40,7 +65,6 @@ export default function Vision() {
           </h2>
         </div>
 
-        {/* Vision banner */}
         <div
           data-reveal
           style={delay(120)}
@@ -55,12 +79,11 @@ export default function Vision() {
               </div>
             </div>
             <blockquote className="font-display font-bold text-xl sm:text-2xl lg:text-[26px] text-white leading-snug">
-              {t("vision_text")}
+              {vision ? desc(vision) : t("vision_text")}
             </blockquote>
           </div>
         </div>
 
-        {/* Missions */}
         <div>
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
@@ -70,12 +93,12 @@ export default function Vision() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {MISSIONS.map((m, i) => {
-              const Icon = m.icon;
+            {(missions.length ? missions : []).map((m, i) => {
+              const Icon = ICONS[m.icon ?? "Layers"] ?? Layers;
               const amber = m.tone === "amber";
               return (
                 <div
-                  key={m.n}
+                  key={m.id}
                   data-reveal
                   style={delay(i * 90)}
                   className={`rounded-2xl bg-charcoal-800/80 border border-slate-700/80 p-7 flex items-start gap-5 transition-all ${
@@ -89,7 +112,7 @@ export default function Vision() {
                         : "bg-emerald-600/20 border-emerald-500/30"
                     }`}
                   >
-                    {m.n}
+                    {m.number}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-2">
@@ -97,10 +120,10 @@ export default function Vision() {
                         className={`w-4 h-4 shrink-0 ${amber ? "text-emerald-400" : "text-amber-400"}`}
                         aria-hidden="true"
                       />
-                      <h4 className="font-display font-bold text-lg text-white">{t(m.title)}</h4>
+                      <h4 className="font-display font-bold text-lg text-white">{title(m)}</h4>
                     </div>
                     <p className="text-slate-300 text-sm leading-relaxed">
-                      {renderRich(t(m.desc), `m${m.n}`)}
+                      {renderRich(desc(m), `m${m.number}`)}
                     </p>
                   </div>
                 </div>

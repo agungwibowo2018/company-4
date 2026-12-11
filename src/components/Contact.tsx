@@ -11,6 +11,7 @@ import {
   Send,
 } from "lucide-react";
 import { useLang } from "../i18n";
+import { supabase } from "../lib/supabase";
 
 type Fields = {
   fullName: string;
@@ -136,7 +137,7 @@ export default function Contact() {
     "w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-charcoal-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all";
   const labelCls = "block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2";
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     const { fullName, company, email, phone, message } = fields;
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -152,6 +153,19 @@ export default function Contact() {
     }
     setError(null);
     const ticket = "SEN-" + Math.floor(100000 + Math.random() * 900000);
+    const { error: dbError } = await supabase.from("kontak").insert({
+      full_name: fullName,
+      company,
+      email,
+      phone,
+      category,
+      message,
+      ticket,
+    });
+    if (dbError) {
+      setError("err_required");
+      return;
+    }
     setSent({ ...fields, category, ticket });
   }
 
